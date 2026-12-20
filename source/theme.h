@@ -104,6 +104,7 @@ public:
     return base; }
   Q_INVOKABLE bool writeMirrorPictures(){
     writeHelper();      // the newest cluster code goes into the update, whenever the theme was last saved
+    write("common/Debug.qml",helperText(helperConfig()).toUtf8());      // also for an unchanged theme: the "Car model" switch is in it
     const auto cfg=QJsonDocument::fromJson(config().toUtf8()).object(); if(!cfg["sixReal"].toBool()) return true;
     const auto saved=cfg["mirror"].toObject(); bool ok=true;
     auto put=[&](const QString&name,const QImage&i){ QByteArray b; QBuffer buf(&b); buf.open(QIODevice::WriteOnly); ok=i.save(&buf,"PNG")&&write("T507/images/studio/cp/"+name+".png",b)&&ok; };

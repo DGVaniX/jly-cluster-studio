@@ -110,6 +110,10 @@ The quickest way to find a picture is **Pick**, then click that part of the clus
 
 Click it in the list. You get the same page: rename it, replace its colour pictures, add colours or choose other door pictures, then **Show on cluster**. **Back to the original** undoes all your changes to that car.
 
+### Show or hide the car on the cluster
+
+In the cluster's own menu, open **My Car > Vehicle Settings** and switch **Car model** (just above **Back**). The cluster remembers it for every style and theme. With only the BC button: tap to move down, hold to select. Door diagrams and warnings still show.
+
 ## Drive
 
 ![Drive tab](img/drive.png)

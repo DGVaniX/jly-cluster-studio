@@ -609,7 +609,8 @@ Item {
     function alive(o) { try { return !!o && o.parent !== null && o.parent !== undefined } catch (e) { return false } }
     function release(x) { if (alive(x.o)) x.b.when = false; x.b.destroy() }
     function has(o) { for (var k in o) return true; return false }
-    function active() { return studio || has(cfg.pos) || has(cfg.modes) || has(cfg.modeColors) || !!cfg.overlay || !!cfg.sixReal || looks.length > 0 || has(cfg.messages) || has(cfg.texts) || (cfg.languages && cfg.languages.length > 0) || (cfg.cars && cfg.cars.length > 0) }
+    // always: the car menu's "Car model" switch belongs to every theme
+    function active() { return true || studio || has(cfg.pos) || has(cfg.modes) || has(cfg.modeColors) || !!cfg.overlay || !!cfg.sixReal || looks.length > 0 || has(cfg.messages) || has(cfg.texts) || (cfg.languages && cfg.languages.length > 0) || (cfg.cars && cfg.cars.length > 0) }
 
     // ---- finding things ----
     function key(url) {
@@ -1062,6 +1063,10 @@ Item {
         // the car has only the BC button: a tap moves on, a hold selects
         var bc = g.swcKey === g.swcModes || g.swcKey === g.swcSingleDn
         var select = !g.swcState && g.swcKey === g.swcEnter || bc && g.swcState === 2
+        if (select && g.menuBarIndex && carRow && alive(carRow) && carView.currentItem === carRow) {
+            carShown = !carShown; try { Funcs.setProperty("studioCarShown", carShown ? "yes" : "no") } catch (e) {}
+            applyCarShown(); carReturn = true; carReopen.restart(); return
+        }
         if (strip && !g.swcState && !g.menuBarIndex) {     // turn the middle page of the bottom section
             if (g.swcKey === g.swcEnter || g.swcKey === 20 || bc) sixPage = (sixPage + 1) % strip.count
             else if (g.swcKey === 19) sixPage = (sixPage + strip.count - 1) % strip.count
@@ -1101,7 +1106,41 @@ Item {
     }
 
     // ---- when to work ----
-    function run() { if (!g || !active()) return; scan(); applyTexts(); applyMessages(); applyStyle(); setupCars(); applyCar(); applyPositions(); applyModes() }
+    function run() { if (!g || !active()) return; scan(); applyTexts(); applyMessages(); applyStyle(); setupCars(); applyCar(); applyPositions(); applyModes(); applyCarShown(); carMenu() }
+
+    // ---- "Car model" in Vehicle Settings: show or hide the car picture, remembered by the cluster ----
+    property bool carShown: true
+    property bool carRead: false
+    property var carRow: null
+    property var carView: null
+    property bool carReturn: false      // reopen the list on our row after the press
+    function applyCarShown() {
+        if (!carRead) { carRead = true; try { carShown = String(Funcs.getProperty("studioCarShown")) !== "no" } catch (e) {} }
+        // set on the loaded picture itself: nothing else holds it, and it goes away with the picture
+        if (carLoader && carLoader.item) carLoader.item.opacity = carShown ? 1 : 0
+    }
+    function carMenu() {
+        if (!g.menuBarIndex || !g.menuPageIndex) return
+        var page = null
+        var walk = function(o) { if (page || o === element) return; if (o.bmwSetup !== undefined && o.mComfirmMpowerMode !== undefined) { page = o; return } for (var i = 0; i < o.children.length; i++) walk(o.children[i]) }
+        walk(base)
+        if (!page) return
+        var view = null
+        var find = function(o) { if (view) return; if (o.insertItem !== undefined && o.currentIndex !== undefined) { view = o; return } for (var i = 0; i < o.children.length; i++) find(o.children[i]) }
+        find(page)
+        if (!view || carView === view && alive(carRow)) return
+        var c = Qt.createComponent("qrc:/T507/menu/common/MenuSwitchButton.qml")
+        if (c.status !== Component.Ready) return
+        // 100 is Back's own number, so OK on this row never sends a setting to the car
+        var row = c.createObject(element, { mIndex: 100, mTitle: "Car model" })
+        row.mOn = Qt.binding(function() { return element.carShown })
+        row.mChecked = Qt.binding(function() { return view.currentItem === row })
+        view.insertItem(view.count - 1, row)        // just above Back
+        row.height = 60; row.width = 320      // the list stretches a new row to its whole height
+        carView = view; carRow = row
+        if (carReturn) { carReturn = false; view.currentIndex = view.count - 2 }
+    }
+    Timer { id: carReopen; interval: 80; onTriggered: { element.carRow = null; element.g.menuPageIndex = 1; element.kick() } }
     property var steps: [50, 150, 400, 900]
     property int step: 0
     function kick() { if (!active()) return; Qt.callLater(run); step = 0; settle.interval = steps[0]; settle.restart() }
