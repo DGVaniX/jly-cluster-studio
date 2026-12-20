@@ -183,7 +183,7 @@ System Settings > Factory Settings: set four digits, then hold OK. Nothing on sc
 The same 18 codes are in Sep 2025 (r38174), Dec 2025 (r39901) and the "Newest, editable layouts" firmware.
 Each was entered in the emulator on all three. None has been tried on a real cluster. "Code" in the last column means read from the program, not seen happening.
 
-#### Do not use
+### Do not use
 
 | Code | What it does | Basis |
 |---|---|---|
