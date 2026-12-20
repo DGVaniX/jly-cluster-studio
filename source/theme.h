@@ -12,10 +12,10 @@ class Theme : public QObject { Q_OBJECT
   Q_PROPERTY(bool showingOriginal READ showingOriginal WRITE showOriginal NOTIFY changed)
   struct Step { QString label; QMap<QString,QByteArray> before; };
   QList<Step> m_redo; QString m_shown; QList<QPair<QString,QImage>> m_sheet; // m_shown: the theme folder while the original look is shown
-  QString m_root; QSettings* m_set; int m_rev=0; QList<Step> m_undo; QFileSystemWatcher* m_watch=nullptr; QTimer m_ext; int m_mode=0; QHash<int,QSet<QString>> m_used;
+  QString m_root; QSettings* m_set; int m_rev=0; QList<Step> m_undo; QFileSystemWatcher* m_watch=nullptr; QTimer m_ext; int m_mode=0; QHash<int,QSet<QString>> m_used; QString m_seen;
 public:
   Theme(const QString&root,const QString&fixed,QSettings*s):m_root(root),m_set(s){
-    m_ext.setSingleShot(true); m_ext.setInterval(400); connect(&m_ext,&QTimer::timeout,this,[this]{ bump(); });
+    m_ext.setSingleShot(true); m_ext.setInterval(400); connect(&m_ext,&QTimer::timeout,this,[this]{ if(seen()!=m_seen) bump(); else watch(); });
     if(!fixed.isEmpty()){ g_theme=fixed; } else { QDir().mkpath(m_root); if(names().isEmpty()) QDir(m_root).mkdir("My theme"); QString n=s->value("theme").toString(); g_theme=m_root+"/"+(names().contains(n)?n:names().first()); }
     tidyCars(); writeHelper(); watch(); }
   QString name()const{ return QFileInfo(m_shown.isEmpty()?g_theme:m_shown).fileName(); }
@@ -231,14 +231,16 @@ private:
   Step snapshot(const Step&of)const{ Step s{of.label,{}}; for(auto&p:of.before.keys()) s.before[p]=file(p); return s; }
   void apply(const Step&s){ for(auto i=s.before.begin();i!=s.before.end();++i) if(i.value().isNull()) QFile::remove(g_theme+"/"+i.key()); else write(i.key(),i.value()); done(); }
   void step(const QString&label,const QStringList&l){ Step s{label,{}}; for(auto&p:l) s.before[p]=file(p); m_undo<<s; m_redo.clear(); if(m_undo.size()>30) m_undo.removeFirst(); }
-  bool write(const QString&p,const QByteArray&b){ QString f=g_theme+"/"+p; QDir().mkpath(QFileInfo(f).path()); QSaveFile o(f); return o.open(QIODevice::WriteOnly)&&o.write(b)==b.size()&&o.commit(); }
+  bool write(const QString&p,const QByteArray&b){ QString f=g_theme+"/"+p; { QFile had(f); if(had.open(QIODevice::ReadOnly)&&had.size()==b.size()&&had.readAll()==b) return true; } QDir().mkpath(QFileInfo(f).path()); QSaveFile o(f); return o.open(QIODevice::WriteOnly)&&o.write(b)==b.size()&&o.commit(); }
   bool store(const QString&p,const QImage&i){ bool ok; if(p.endsWith(".png")) ok=write(p,png(i)); else { QByteArray b; QBuffer f(&b); f.open(QIODevice::WriteOnly); i.convertToFormat(QImage::Format_RGB32).save(&f,"JPG",95); ok=write(p,b); } done(); return ok; }
   void done(){ bump(); }
   void bump(){ m_rev++; writeHelper(); watch(); emit changed(); emit needsReload(); }
   void quiet(){ writeHelper(); watch(); emit changed(); }
   void unwatch(){ delete m_watch; m_watch=nullptr; }
   // Notices edits made in another program, such as Photoshop or Paint.
-  void watch(){ unwatch(); if(!QFileInfo(g_theme).isDir()) return; m_watch=new QFileSystemWatcher(this); QStringList l{g_theme}; QDirIterator i(g_theme,QDir::AllEntries|QDir::NoDotAndDotDot,QDirIterator::Subdirectories); while(i.hasNext()) l<<i.next(); m_watch->addPaths(l);
+  // What a person could have changed. The app's own helper files are left out: another open copy rewrites them.
+  QString seen()const{ QStringList l; QDirIterator i(g_theme,QDir::Files,QDirIterator::Subdirectories); while(i.hasNext()){ i.next(); const QString r=QDir(g_theme).relativeFilePath(i.filePath()); if(r=="common/Debug.qml"||r=="T507/bmw/studio/Style.qml"||r=="T507/images/studio/menu.png") continue; l<<r+"|"+QString::number(i.fileInfo().size())+"|"+QString::number(i.fileInfo().lastModified().toMSecsSinceEpoch()); } l.sort(); return l.join("\n"); }
+  void watch(){ m_seen=seen(); unwatch(); if(!QFileInfo(g_theme).isDir()) return; m_watch=new QFileSystemWatcher(this); QStringList l{g_theme}; QDirIterator i(g_theme,QDir::AllEntries|QDir::NoDotAndDotDot,QDirIterator::Subdirectories); while(i.hasNext()) l<<i.next(); m_watch->addPaths(l);
     connect(m_watch,&QFileSystemWatcher::fileChanged,this,[this]{ m_ext.start(); }); connect(m_watch,&QFileSystemWatcher::directoryChanged,this,[this]{ m_ext.start(); }); }
 };
 // image://img/<path>?<revision> shows the theme's version, image://orig/<path> the firmware's own.
