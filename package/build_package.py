@@ -25,6 +25,8 @@ def main():
     copy(ROOT+'/importer',stage+'/importer')
     for f in('build_update.py','jlytheme.cpp','parts/libjlytheme.so'):
         os.makedirs(os.path.dirname(stage+'/update-builder/'+f),exist_ok=True); shutil.copy2(ROOT+'/update-builder/'+f,stage+'/update-builder/'+f)
+    if not os.path.isfile(ROOT+'/package/launcher.exe'): sys.exit('build package/launcher.exe first (package/build_installer.bat)')
+    shutil.copy2(ROOT+'/package/launcher.exe',stage+'/Cluster Studio.exe')
     for f in('README.md','NOTICES.md'): shutil.copy2(ROOT+'/'+f,stage+'/'+f)
     z=os.path.join(a.out,f'ClusterStudio-{VERSION}-win64.zip')
     with zipfile.ZipFile(z,'w',zipfile.ZIP_DEFLATED,compresslevel=9) as out:

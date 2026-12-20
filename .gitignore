@@ -13,6 +13,7 @@
 /source/build/
 /source/build.log
 /package/installer.exe
+/package/launcher.exe
 /dist/
 __pycache__/
 *.log

@@ -7,7 +7,7 @@ It has no connection to a car. Its only use of the network is the start screen a
 
 ## Download and install
 
-1. From the repository's **Releases** page, get `ClusterStudio-1.0.0-Setup.exe` (or the `.zip` to run it without installing).
+1. From the repository's **Releases** page, get `ClusterStudio-1.0.0-Setup.exe` (or the `.zip`: unzip it and run `Cluster Studio.exe`, no installing).
 2. Run it. No administrator rights are needed. The program is not code-signed, so Windows SmartScreen may warn you:
    choose **More info**, then **Run anyway**.
 3. On the start screen, choose the `JLY_Dash.zip` update file from your cluster's seller. Use a **full** update.
