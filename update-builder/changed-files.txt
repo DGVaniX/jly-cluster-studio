@@ -1,0 +1,3 @@
+etc/images/style/bmw/6wb/comfort.jpeg
+etc/images/vehicles/custom/car18w4cqjh/c18w4dmha.png
+etc/images/vehicles/custom/m28/c18w28t6z.png

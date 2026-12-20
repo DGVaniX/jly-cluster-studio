@@ -1,0 +1,3 @@
+import QtQuick 2.12
+// Damaged loaded firmware is reported, not opened. Needs emulator/data-zztest, made by the caller.
+Steps { steps: [ function(){ emu.click("fw_data-zztest") }, function(){ ok("damaged firmware explained: "+emu.item("problem").text,emu.item("problem").visible); ok("can't be opened",!emu.item("open").enabled); ok("opening it anyway is refused",launch.open("data-zztest")!==""&&!launch.running); ok("built-in size shown",library.items[0].size>1e6); emu.click("fw_data-cn") }, function(){ emu.click("open") }, function(){}, function(){}, function(){}, function(){}, function(){ ok("still opens good firmware",launch.running&&cluster.ready); emu.resize(1120,700) }, function(){ shot("s8") } ] }

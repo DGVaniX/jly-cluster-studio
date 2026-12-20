@@ -1,0 +1,19 @@
+# The manufacturer's software, pictures and fonts, and anything made from them: never published
+/firmware/
+/originals/
+/emulator/
+/tools/
+/update-builder/parts/original/
+/update-builder/parts/qtenv.sh
+/update-builder/out/
+/tests/out/
+/tests/pics/
+/tests/pwzip/
+# build results
+/source/build/
+/source/build.log
+/package/installer.exe
+/dist/
+__pycache__/
+*.log
+/tests/icon.png

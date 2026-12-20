@@ -1,0 +1,4 @@
+import QtQuick 2.12
+Steps { id: t; pace: 1000; property string problem: ""
+ property var cc: Connections { target: cluster; onProblem: t.problem=file+":"+line+" "+text }
+ steps: [ function(){ cluster.setFirmware("data-src") }, function(){}, function(){}, function(){ ok("ready, waiting for edit",cluster.ready); console.log("EDIT1") }, function(){}, function(){}, function(){}, function(){ ok("good edit applied without a problem",theme.changedCount===1&&problem===""); shot("l1"); console.log("EDIT2") }, function(){}, function(){}, function(){}, function(){ ok("broken edit reported: "+problem,problem.indexOf("OutsideTemp.qml")===0); ok("cluster still running",cluster.ready); shot("l2"); console.log("EDIT3") }, function(){}, function(){}, function(){}, function(){ ok("recovers after the file is fixed",theme.changedCount===0); shot("l3") } ] }
