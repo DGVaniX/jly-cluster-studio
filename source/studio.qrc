@@ -11,6 +11,7 @@
 <file alias="Sheet.qml">studio/Sheet.qml</file>
 <file alias="CodesSheet.qml">studio/CodesSheet.qml</file>
 <file alias="MirrorPanel.qml">studio/MirrorPanel.qml</file>
+<file alias="UpdateNotice.qml">studio/UpdateNotice.qml</file>
 <file alias="Layers.qml">studio/Layers.qml</file>
 <file alias="standin.png">studio/standin.png</file>
 <file alias="Shade.qml">studio/Shade.qml</file>

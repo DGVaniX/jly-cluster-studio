@@ -64,6 +64,8 @@ C.ApplicationWindow {
         T { objectName: "appLink"; text: "GitHub"; color: Ui.accent; font.pixelSize: 11; font.underline: true
             MouseArea { anchors.fill: parent; anchors.margins: -4; cursorShape: Qt.PointingHandCursor; onClicked: Qt.openUrlExternally(appLink) } } }
 
+    UpdateNotice { anchors.right: parent.right; anchors.rightMargin: 32; y: 30 }
+
     // ---- loaded firmware
     Rectangle {
         id: left; x: 32; width: (parent.width - 84) * .5; radius: 16; color: Ui.panel

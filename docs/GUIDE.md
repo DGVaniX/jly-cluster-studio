@@ -13,6 +13,10 @@ From [Releases](https://github.com/DGVaniX/jly-cluster-studio/releases) take eit
 
 The program is not code-signed. If Windows SmartScreen appears, choose **More info**, then **Run anyway**.
 
+## Updating the app
+
+The app shows its version at the top of the start screen and at the bottom of the editor, and tells you when GitHub has a newer one. Nothing is downloaded until you press **Download**; **Install now** then closes the app and runs the new setup over the copy you use. Your themes, imported software and settings stay. **What's new** opens the release notes. Versions before 1.1.0 have no updater: download 1.1.0 once from Releases.
+
 ## Start screen
 
 ![Start screen](img/start.png)

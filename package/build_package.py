@@ -2,7 +2,7 @@
 Contains only this project, Qt and Python. No cluster firmware, pictures, fonts or themes.
 Run after source/build.bat:  python package/build_package.py --python <a regular Python 3.10+ folder> --out <folder>"""
 import argparse, os, shutil, struct, subprocess, sys, zipfile
-ROOT=os.path.dirname(os.path.dirname(os.path.abspath(__file__))); VERSION='1.0.0'
+ROOT=os.path.dirname(os.path.dirname(os.path.abspath(__file__))); VERSION=open(ROOT+'/VERSION').read().strip()
 SKIP_TOP=('data-','themes','settings')
 def copy(src,dst,skip=lambda rel:False):
     for r,dirs,files in os.walk(src):

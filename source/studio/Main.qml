@@ -302,6 +302,7 @@ C.ApplicationWindow {
         T { text: appTag + "  ·"; color: Ui.muted; font.pixelSize: 11 }
         T { objectName: "appLink"; text: "GitHub"; color: Ui.accent; font.pixelSize: 11; font.underline: true
             MouseArea { anchors.fill: parent; anchors.margins: -4; cursorShape: Qt.PointingHandCursor; onClicked: Qt.openUrlExternally(appLink) } } }
+    UpdateNotice { z: 2; x: 190; anchors.bottom: parent.bottom; anchors.bottomMargin: -1 }
     CodesSheet { id: codesSheet }
     ThemeTools { id: tools; objectName: "tools"; anchors.fill: parent; z: 9; screen: holder; styles: w.styles; onMessage: w.say(text, bad) }
     Sheet {

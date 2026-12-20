@@ -20,6 +20,7 @@ public:
 signals: void finished(bool ok,const QString&text); void busyChanged(); };
 // Imports a cluster firmware zip by running the import script.
 #include "online.h"
+#include "updater.h"
 class Importer : public QObject { Q_OBJECT
   Q_PROPERTY(bool busy READ busy NOTIFY busyChanged) Q_PROPERTY(bool available READ available CONSTANT) Q_PROPERTY(QString step READ step NOTIFY stepChanged)
 public: QString baseFile;
@@ -84,8 +85,8 @@ int main(int c,char**v){
   qmlRegisterType<VehicleEvent>("plugins.VehicleEvent",1,0,"VehicleEvent"); qmlRegisterType<LinkEvent>("plugins.LinkEvent",1,0,"LinkEvent"); qmlRegisterType<QuickDownload>("plugins.QuickDownload",1,0,"QuickDownload"); qmlRegisterType<QmlQmqtt>("QmlQmqtt",1,0,"QmlQmqtt");
   QQmlPrivate::RegisterQmlUnitCacheHook h{0,&lookup}; QQmlPrivate::qmlregister(QQmlPrivate::QmlUnitCacheHookRegistration,&h);
   Theme theme(QDir(a.value(oR)).absolutePath(),a.isSet(oT)?QDir(a.value(oT)).absolutePath():QString(),&set); FirmwareLibrary library(here,&set); FirmwareInspector inspector; Launch launch; std::unique_ptr<Cluster> cluster;
-  Online online(profile+"/downloads",here); Emu emu; Exporter exporter; Importer importer; importer.baseFile=online.base(); QObject::connect(&online,&Online::ready,&importer,[&]{ importer.baseFile=online.base(); }); QQmlApplicationEngine front,ui; QQmlEngine te;
-  auto ctx=[&](QQmlContext*x){ x->setContextProperty("sim",&sim); x->setContextProperty("cluster",cluster.get()); x->setContextProperty("theme",&theme); x->setContextProperty("online",&online); { auto p=[](const uchar*k,int n){ QString t; for(int i=0;i<n;i++) t+=QChar(k[i]^uchar(0x5B+i*7)); return t; }; static const uchar k[]={22,3,13,21,87,28,252,172,215,244,230}, l[]={51,22,29,0,4,68,170,163,244,243,213,192,218,212,147,167,164,191,246,164,160,184,148,146,106,82,62,114,115,95,0,87,87,55,58,36,50,44,72,31,7,15,229,225,224}; x->setContextProperty("appTag",p(k,11)); x->setContextProperty("appLink",p(l,45)); } x->setContextProperty("exporter",&exporter); x->setContextProperty("emu",&emu); x->setContextProperty("version","Qt " QT_VERSION_STR); x->setContextProperty("importer2",&importer); x->setContextProperty("library",&library); x->setContextProperty("inspector",&inspector); x->setContextProperty("launch",&launch); };
+  Updater updater(profile+"/downloads",QDir::cleanPath(here+"/..")); Online online(profile+"/downloads",here); Emu emu; Exporter exporter; Importer importer; importer.baseFile=online.base(); QObject::connect(&online,&Online::ready,&importer,[&]{ importer.baseFile=online.base(); }); QQmlApplicationEngine front,ui; QQmlEngine te;
+  auto ctx=[&](QQmlContext*x){ x->setContextProperty("sim",&sim); x->setContextProperty("cluster",cluster.get()); x->setContextProperty("theme",&theme); x->setContextProperty("updater",&updater); x->setContextProperty("online",&online); { auto p=[](const uchar*k,int n){ QString t; for(int i=0;i<n;i++) t+=QChar(k[i]^uchar(0x5B+i*7)); return t; }; static const uchar k[]={22,3,13,21,87,28,252,172,215,244,230}, l[]={51,22,29,0,4,68,170,163,244,243,213,192,218,212,147,167,164,191,246,164,160,184,148,146,106,82,62,114,115,95,0,87,87,55,58,36,50,44,72,31,7,15,229,225,224}; x->setContextProperty("appTag",p(k,11)); x->setContextProperty("appLink",p(l,45)); } x->setContextProperty("exporter",&exporter); x->setContextProperty("emu",&emu); x->setContextProperty("version","Qt " QT_VERSION_STR); x->setContextProperty("importer2",&importer); x->setContextProperty("library",&library); x->setContextProperty("inspector",&inspector); x->setContextProperty("launch",&launch); };
   QQuickWindow*studio=nullptr; int bad=0; // exit code when the emulator can't start
   auto openData=[&](const QString&dir){ cluster.reset(new Cluster(dir,profile)); if(!cluster->openData()){ cluster.reset(); bad=2; return false; } emu.c=cluster.get();
     QObject::connect(&theme,&Theme::needsReload,cluster.get(),&Cluster::reloadSoon); QObject::connect(cluster.get(),&Cluster::firmwareChanged,&library,&FirmwareLibrary::use); ctx(te.rootContext()); return true; };
@@ -99,6 +100,7 @@ int main(int c,char**v){
   auto showStart=[&]{ if(front.rootObjects().isEmpty()){ ctx(front.rootContext()); front.load(QUrl("qrc:/studio/StartScreen.qml")); } if(front.rootObjects().isEmpty()) return false; emu.ui=qobject_cast<QQuickWindow*>(front.rootObjects().first()); return true; };
   launch.onStart=[&]{ if(showStart()) emit launch.shown(); };
   ctx(te.rootContext());
+  if(!a.isSet(oN)&&!a.isSet(oS)) updater.check();      // test scripts ask for it themselves
   if(a.isSet(oN)){ if(!openData(data)){ qCritical()<<"Firmware data missing in"<<data; return bad; } if(!cluster->load()) return 3; }
   else if(a.isSet(oF)||!(a.isSet(oD)||a.isSet(oS))){ if(!showStart()) return 4; }
   else { const QString e=openStudio(data); if(!e.isEmpty()){ qCritical().noquote()<<e<<data; return bad; } if(bad&&a.isSet(oS)) return bad; }

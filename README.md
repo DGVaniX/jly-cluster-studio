@@ -3,7 +3,7 @@
 # Cluster Studio
 
 A Windows app that shows a JLY instrument cluster's own interface with a simulated car, and lets you design themes for it.
-It has no connection to a car. Its only use of the network is the start screen asking the maker's server for the latest BMW software.
+It has no connection to a car. It uses the network only to ask the maker's server for the latest BMW software and GitHub for a newer version of the app.
 
 **[User guide with screenshots](docs/GUIDE.md)**
 
@@ -37,6 +37,14 @@ maker's full BMW update (93 MB) and takes from it the car pictures, warning icon
 files are checked against a known checksum. You can also choose your own update files on the start screen; import a full
 one before a partial one. These are plain `http` links to a server this project does
 not control, so check that the file is the one for your cluster before installing anything on it.
+
+## Updates and versions
+
+When it starts, the app asks GitHub whether there is a newer release. Nothing is downloaded until you press **Download**, and
+**Install now** closes the app and runs the new setup over the copy you are using. Themes, imported firmware and settings stay.
+The download is checked against the checksum GitHub lists for it. Changes are in [CHANGELOG.md](CHANGELOG.md).
+
+To publish a version: raise `VERSION`, add it to `CHANGELOG.md`, build, commit, push, then run `package/release.py`.
 
 ## Start screen
 
