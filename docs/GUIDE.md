@@ -2,7 +2,7 @@
 
 Cluster Studio shows a JLY instrument cluster's own interface on your PC, with a simulated car, and lets you make themes for it.
 
-**Contents:** [Install](#install) · [Start screen](#start-screen) · [The editor](#the-editor) · [Theme](#theme) · [Cars](#cars) · [Drive](#drive) · [Lights](#lights) · [Messages](#messages) · [Texts](#texts-and-languages) · [Edit mode](#edit-mode-moving-things) · [CarPlay and mirroring](#carplay-and-mirroring) · [Theme tools](#theme-tools) · [Create update](#create-an-update-for-the-cluster) · [If something goes wrong](#if-something-goes-wrong)
+**Contents:** [Install](#install) · [Start screen](#start-screen) · [The editor](#the-editor) · [Theme](#theme) · [New styles](#new-styles) · [Cars](#cars) · [Drive](#drive) · [Lights](#lights) · [Messages](#messages) · [Texts](#texts-and-languages) · [Edit mode](#edit-mode-moving-things) · [CarPlay and mirroring](#carplay-and-mirroring) · [Theme tools](#theme-tools) · [Software versions](#software-versions) · [Connection information](#connection-information) · [Factory codes](#factory-codes) · [Create update](#create-an-update-for-the-cluster) · [If something goes wrong](#if-something-goes-wrong)
 
 ## Install
 
@@ -59,13 +59,35 @@ The program is not code-signed. If Windows SmartScreen appears, choose **More in
 
 The quickest way to find a picture is **Pick**, then click that part of the cluster.
 
+**More in the Theme tab**
+
+- Click a picture to open it: **Replace**, **Edit** (opens in your picture editor; saving there updates the cluster), **Save a copy**, **Reset**, or **Move on screen**. Where several pictures lie on top of each other, **Also at this spot** lists the others.
+- **Hold to see original** shows the untouched picture while you hold it.
+- You can drop a picture file straight onto the preview.
+- Under **Headlights** you can add a 1920 x 720 **overlay** picture with transparency, for new elements that appear with the lights on. Positions of things cannot differ with the headlights.
+- The **eye** button under the cluster shows the whole original look; press it again to return.
+
+## New styles
+
+**New style** at the end of the style strip adds your own gauge layout; the originals stay.
+
+- Choose a **background picture** and **colours**.
+- Tick the parts it has: speed dial, RPM dial, fuel bar, coolant bar, gear, clock. The editor says which parts needed for driving are **missing**.
+- **Position the elements** to arrange them.
+- Warning lights, turn signals, messages and the door diagram are always included. You can move them, not remove them.
+- **Delete this style** removes it.
+
 ## Cars
 
 ![Cars tab](img/cars.png)
 
 1. **Search** the car list.
 2. **New car**: add your own, with your pictures and door pictures, or a built-in 3D door set.
-3. Click a car to use it, rename it, or change its colours and pictures.
+3. Click a car to open it:
+   - **Show on cluster** puts it on screen.
+   - **Name in the cluster's car list**, and **Based on**: choose the model you really drive. The cluster uses it to talk to the car, so a wrong choice can show wrong values.
+   - **Pictures** for each colour: Replace, Remove, add your own (a transparent PNG is best) or one of the cluster's. **Match the size of the original car** keeps it in proportion.
+   - **Open doors**: Standard, Sedan, Coupé, Cabrio, SUV, or your own door pictures.
 
 ## Drive
 
@@ -137,6 +159,67 @@ Where the editor is available, it sets position, width, height, shape, corner ro
 3. **Check** the theme against the open software.
 4. Save a **preview sheet** of every style and drive mode.
 5. Replace **fonts**.
+
+## Software versions
+
+The version button at the top (for example **Dec 2025 (r39901), imported**) lists every software you have loaded.
+
+- Pick one to switch. A theme keeps only your changed files, so you can check it on each version.
+- **Import firmware…** turns your own `JLY_Dash.zip` into another version. If it is locked, the known password is tried first and you are asked only if that fails.
+- **Pictures in the cluster's software** browses the pictures that come with it.
+- The **home** button returns to the start screen.
+
+## Connection information
+
+The **ⓘ** button, or the **Connection** tab on the start screen, shows the login settings written in that software: username, hostname, address, port and type, with copy buttons. Anything not written there shows **Not available**. These describe the real cluster's Linux system; the emulator itself cannot be connected to.
+
+## Factory codes
+
+The list button next to the version opens the codes inside the app, with a search box.
+
+> **Warning: these are hidden service functions, and none has been tried on a real cluster. Never enter 5001: it starts flashing the cluster without asking.**
+
+System Settings > Factory Settings: set four digits, then hold OK. Nothing on screen confirms a code.
+The same 18 codes are in Sep 2025 (r38174), Dec 2025 (r39901) and the "Newest, editable layouts" firmware.
+Each was entered in the emulator on all three. None has been tried on a real cluster. "Code" in the last column means read from the program, not seen happening.
+
+#### Do not use
+
+| Code | What it does | Basis |
+|---|---|---|
+| **5001** | Starts flashing the cluster's MCU with an experimental file (`/etc/mcu/Experiment/...bin`) after half a second, without asking. The file is not in any of our firmware packages | Emulator (r38174, r39901) |
+
+### Open a page
+
+| Code | Page | Basis |
+|---|---|---|
+| 0168 | Odometer, fuel tank and vehicle model | Emulator |
+| 0169 | General factory settings (door swap, gauges, fuel type, units and more) | Emulator |
+| 0856 | Fuel tank setup. The cluster's log calls it "camera setup" | Emulator |
+| 0862 | Phone mirroring resolution | Emulator |
+| 4321 | Shell commands: runs command files found on storage | Emulator |
+
+### Switches
+
+| Code | What it does | Basis |
+|---|---|---|
+| 9001 / 9000 | ADB on / off | Emulator |
+| 0337 | Wi-Fi Direct on, and apparently SSH | Code |
+| 3902 | Adds or removes one extra dashboard style. Enter again to undo | Emulator |
+| 0181 | Ignores the gear signal and shows P. Saved; enter again to undo | Emulator |
+| 0186 | Demo: gauges and warnings run by themselves. Off after a restart | Emulator, code |
+| 8001 | Media pictures on. No code turns it off | Emulator |
+
+### Debugging
+
+| Code | What it does | Basis |
+|---|---|---|
+| 0241 | Program warnings | Emulator |
+| 0242 | Serial data received | Emulator |
+| 0244 | Serial data sent | Emulator |
+| 0248 | MCU data | Emulator |
+| 5110 | Runs the built-in command file "ShowCmsg SetID 0 21A", which appears to show CAN messages | Emulator (r38174, r39901), purpose from code |
+
 
 ## Create an update for the cluster
 
