@@ -298,6 +298,10 @@ C.ApplicationWindow {
     Shade { parent: side; text: "Showing the original look" }
     Shade { parent: stylesBox }
     MirrorPanel { objectName: "mirrorPanel"; parent: side; anchors.fill: parent; z: 4; visible: w.mirrorEdit && w.carplay; onClosed: w.mirrorEdit = false; onMessage: w.say(text, bad) }
+    Row { z: 2; x: 24; anchors.bottom: parent.bottom; anchors.bottomMargin: 6; spacing: 6
+        T { text: appTag + "  ·"; color: Ui.muted; font.pixelSize: 11 }
+        T { objectName: "appLink"; text: "GitHub"; color: Ui.accent; font.pixelSize: 11; font.underline: true
+            MouseArea { anchors.fill: parent; anchors.margins: -4; cursorShape: Qt.PointingHandCursor; onClicked: Qt.openUrlExternally(appLink) } } }
     CodesSheet { id: codesSheet }
     ThemeTools { id: tools; objectName: "tools"; anchors.fill: parent; z: 9; screen: holder; styles: w.styles; onMessage: w.say(text, bad) }
     Sheet {

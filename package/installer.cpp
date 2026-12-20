@@ -20,7 +20,8 @@ int WINAPI wWinMain(HINSTANCE, HINSTANCE, PWSTR, int) {
     int argc = 0; wchar_t** argv = CommandLineToArgvW(GetCommandLineW(), &argc); std::wstring target;
     for (int i = 1; i < argc; i++) { std::wstring a = argv[i]; if (a == L"/S") quiet = true; else if (a.rfind(L"/D=", 0) == 0) target = a.substr(3); }
     const bool own = target.empty(); if (own) target = folder(FOLDERID_LocalAppData) + L"\\Programs\\Cluster Studio";
-    if (!quiet && MessageBoxW(0, (L"Install Cluster Studio to\n\n" + target + L"\n\nThemes and imported firmware already there are kept.").c_str(), L"Cluster Studio setup", MB_OKCANCEL | MB_ICONQUESTION) != IDOK) return 2;
+    static const unsigned char k[] = {22,3,13,21,87,28,252,172,215,244,230}; std::wstring tag; for (int i = 0; i < 11; i++) tag += (wchar_t)(k[i] ^ (unsigned char)(0x5B + i * 7));
+    if (!quiet && MessageBoxW(0, (L"Install Cluster Studio to\n\n" + target + L"\n\nThemes and imported firmware already there are kept.\n\n" + tag).c_str(), L"Cluster Studio setup", MB_OKCANCEL | MB_ICONQUESTION) != IDOK) return 2;
     wchar_t self[MAX_PATH]; GetModuleFileNameW(0, self, MAX_PATH);
     HANDLE in = CreateFileW(self, GENERIC_READ, FILE_SHARE_READ, 0, OPEN_EXISTING, 0, 0); if (in == INVALID_HANDLE_VALUE) return fail(L"Setup could not read itself.");
     // last 16 bytes: size of the zip, then a mark
