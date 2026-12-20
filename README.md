@@ -5,6 +5,10 @@
 A Windows app that shows a JLY instrument cluster's own interface with a simulated car, and lets you design themes for it.
 It has no connection to a car. Its only use of the network is the start screen asking the maker's server for the latest BMW software.
 
+**[User guide with screenshots](docs/GUIDE.md)**
+
+<img src="docs/img/editor.png" width="800" alt="The editor">
+
 ## Download and install
 
 1. From the repository's **Releases** page, get `ClusterStudio-1.0.0-Setup.exe` (or the `.zip`: unzip it and run `Cluster Studio.exe`, no installing).
