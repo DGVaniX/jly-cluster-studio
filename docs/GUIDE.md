@@ -2,7 +2,7 @@
 
 Cluster Studio shows a JLY instrument cluster's own interface on your PC, with a simulated car, and lets you make themes for it.
 
-**Contents:** [Install](#install) · [Start screen](#start-screen) · [The editor](#the-editor) · [Theme](#theme) · [New styles](#new-styles) · [Cars](#cars) · [Drive](#drive) · [Lights](#lights) · [Messages](#messages) · [Texts](#texts-and-languages) · [Edit mode](#edit-mode-moving-things) · [CarPlay and mirroring](#carplay-and-mirroring) · [Theme tools](#theme-tools) · [Software versions](#software-versions) · [Connection information](#connection-information) · [Factory codes](#factory-codes) · [Create update](#create-an-update-for-the-cluster) · [If something goes wrong](#if-something-goes-wrong)
+**Contents:** [Install](#install) · [Start screen](#start-screen) · [The editor](#the-editor) · [Theme](#theme) · [New styles](#new-styles) · [Cars](#cars) · [Drive](#drive) · [Lights](#lights) · [Messages](#messages) · [Texts](#texts-and-languages) · [Edit mode](#edit-mode-moving-things) · [CarPlay and mirroring](#carplay-and-mirroring) · [Theme tools](#theme-tools) · **[Share your themes](#share-your-themes)** · [Software versions](#software-versions) · [Connection information](#connection-information) · [Factory codes](#factory-codes) · [Create update](#create-an-update-for-the-cluster) · [If something goes wrong](#if-something-goes-wrong)
 
 ## Install
 
@@ -82,12 +82,33 @@ The quickest way to find a picture is **Pick**, then click that part of the clus
 ![Cars tab](img/cars.png)
 
 1. **Search** the car list.
-2. **New car**: add your own, with your pictures and door pictures, or a built-in 3D door set.
-3. Click a car to open it:
-   - **Show on cluster** puts it on screen.
-   - **Name in the cluster's car list**, and **Based on**: choose the model you really drive. The cluster uses it to talk to the car, so a wrong choice can show wrong values.
-   - **Pictures** for each colour: Replace, Remove, add your own (a transparent PNG is best) or one of the cluster's. **Match the size of the original car** keeps it in proportion.
-   - **Open doors**: Standard, Sedan, Coupé, Cabrio, SUV, or your own door pictures.
+2. **New car**: add your own.
+3. Click any car in the list to edit it.
+
+### Add your own car, step by step
+
+1. Open the **Cars** tab and press **New car**. It starts as "My car".
+2. Type its **name**, as it should appear in the cluster's car list.
+3. In **Based on**, choose the model you really drive. The cluster uses it to talk to the car, so a wrong choice can show wrong values.
+4. Add **pictures**, one per colour: **Add your own picture**, or drop a file on a row to replace it. A PNG with a transparent background is best. A picture with a solid background would show as a box, so the app offers to remove the background. Sizes are matched to the original. Type a name for each colour, and remove the ones you don't need.
+5. Choose the **open doors** pictures (below).
+6. Press **Show on cluster**, then open doors in the **Drive** tab to check them.
+
+![Car editor](img/car-edit.png)
+
+1. Back to the list, and **Show on cluster**.
+2. The car's **name**.
+3. **Based on**.
+4. The **colour pictures**: Replace or remove each.
+5. **Add your own picture**, or one of the pictures already in the cluster's software.
+6. **Open doors**: Standard (the cluster's own diagram), a ready-made 3D set (Sedan, Coupé, Cabrio, SUV), or **Own**.
+7. **Own** door pictures. Add **All closed** first, then each open door, hood and trunk (scroll down for Trunk). Use pictures with the same canvas size as the closed car. A picture of the whole car with one door open is fine: only the door is kept, so doors can be combined.
+
+**Delete this car** is at the bottom.
+
+### Edit a car that is already there
+
+Click it in the list. You get the same page: rename it, replace its colour pictures, add colours or choose other door pictures, then **Show on cluster**. **Back to the original** undoes all your changes to that car.
 
 ## Drive
 
@@ -220,6 +241,23 @@ Each was entered in the emulator on all three. None has been tried on a real clu
 | 0248 | MCU data | Emulator |
 | 5110 | Runs the built-in command file "ShowCmsg SetID 0 21A", which appears to show CAN messages | Emulator (r38174, r39901), purpose from code |
 
+
+## Share your themes
+
+**A whole theme fits in one file.** Save yours as a `.cstheme` file, send it to anyone, and they open it in their own Cluster Studio. That means you don't have to make everything yourself: **one person can design a look and many can enjoy it**, and we can start building a community that creates and shares themes for these clusters.
+
+A theme file carries what you changed: colours and pictures, your cars and door pictures, new gauge styles, positions, texts and languages, warning pictures and fonts.
+
+**Export:** press **···** at the top, then **Save theme as a file…**.
+
+**Import:** press **···**, then **Import a theme file…**. It appears as a new theme, next to yours, which stays untouched. Then use **Check against this firmware** to see whether anything does not fit your software version.
+
+**Sharing well**
+
+- Say which software you made it on (Sep or Dec 2025), and add a picture: **Preview sheet of every style and mode…** makes one for you.
+- Share only artwork you made or are allowed to share. The pictures that come with the cluster belong to its maker.
+- Look over your car pictures first, for example for a number plate.
+- **Only import themes from people you trust: a theme can contain screen code.** A theme someone else made is as experimental on a real cluster as your own.
 
 ## Create an update for the cluster
 

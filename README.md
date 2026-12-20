@@ -9,6 +9,12 @@ It has no connection to a car. Its only use of the network is the start screen a
 
 <img src="docs/img/editor.png" width="800" alt="The editor">
 
+## Make themes, share them, build a community
+
+**A whole theme is one file.** Design a look, save it as a `.cstheme` file and share it; anyone can import it into their own
+Cluster Studio in two clicks. Create your own, try other people's, and let's build a community of custom cluster themes.
+See [Share your themes](docs/GUIDE.md#share-your-themes).
+
 ## Download and install
 
 1. From the repository's **Releases** page, get `ClusterStudio-1.0.0-Setup.exe` (or the `.zip`: unzip it and run `Cluster Studio.exe`, no installing).
