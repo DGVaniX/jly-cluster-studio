@@ -1043,7 +1043,7 @@ Item {
         }
         walk(base)
     }
-    Component { id: tagC; Text { anchors.horizontalCenter: parent.horizontalCenter; y: 92; color: "white"; font.pixelSize: 20; style: Text.Outline; styleColor: "black" } }
+    Component { id: tagC; Text { anchors.horizontalCenter: parent ? parent.horizontalCenter : undefined; y: 92; color: "white"; font.pixelSize: 20; style: Text.Outline; styleColor: "black" } }
     function dashboardChanged() {   // runs inside the assignment, so the cluster never keeps a number it does not know
         var n = g.dashboard
         if (!looks.length && n < 10) return

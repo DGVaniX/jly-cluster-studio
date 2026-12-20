@@ -2,6 +2,10 @@
 
 Versions are MAJOR.MINOR.PATCH: MAJOR breaks saved themes, MINOR adds features, PATCH fixes faults.
 
+## 1.1.1
+
+- Fixed an error message when using the cluster's Style menu.
+
 ## 1.1.0
 
 - The app checks GitHub for a newer version and installs it when you ask.
