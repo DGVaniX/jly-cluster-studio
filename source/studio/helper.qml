@@ -444,7 +444,8 @@ Item {
         property string ampm: ""
         property string temp: ""
         property string unit: ""
-        readonly property color ink: element.g && element.g.ill && element.g.driverMode === 5 ? "#FFB877" : "white"
+        property color ink: element.g && element.g.ill && element.g.driverMode === 5 ? "#FFB877" : "white"
+        Behavior on ink { ColorAnimation { duration: element.lightTime; easing.type: Easing.InOutQuad } }
         readonly property var points: ["N", "NE", "E", "SE", "S", "SW", "W", "NW"]
         // outside Sport the background has a platform behind this spot, so the section sits below it
         readonly property bool sport: !!element.g && [3, 7, 8, 9].indexOf(element.g.driverMode) >= 0
@@ -1106,8 +1107,22 @@ Item {
     }
 
     // ---- when to work ----
-    function run() { if (!g || !active()) return; scan(); applyTexts(); applyMessages(); applyStyle(); setupCars(); applyCar(); applyPositions(); applyModes(); applyCarShown(); carMenu() }
+    function run() { if (!g || !active()) return; scan(); applyTexts(); applyMessages(); applyStyle(); setupCars(); applyCar(); applyPositions(); applyModes(); applyCarShown(); carMenu(); loadExtra() }
 
+    // ---- a theme's own extra code: common/ThemeExtra.qml in the theme folder, named by "extra" in its theme.json ----
+    property var extra: null
+    property bool extraTried: false
+    property int lightTime: 0          // how long colours of our own take to change; a theme's code may raise it
+    function loadExtra() {
+        if (!extraTried) {
+            extraTried = true
+            if (cfg.extra) {
+                var c = Qt.createComponent("qrc:/common/ThemeExtra.qml")
+                if (c.status === Component.Ready) extra = c.createObject(element, { helper: element }); else console.log(c.errorString())
+            }
+        }
+        if (extra && extra.apply) extra.apply()
+    }
     // ---- "Car model" in Vehicle Settings: show or hide the car picture, remembered by the cluster ----
     property bool carShown: true
     property bool carRead: false
