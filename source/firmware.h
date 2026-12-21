@@ -42,6 +42,11 @@ public:
   Q_INVOKABLE QString findFile(const QString&sha256)const{ if(!sha256.isEmpty()) for(auto&v:items()) if(v.toMap()["sha256"].toString()==sha256) return v.toMap()["id"].toString(); return QString(); }
   Q_INVOKABLE QVariantMap connection(const QString&id)const{ return has(id)?fw::connection(path(id)):QVariantMap(); }
   Q_INVOKABLE void refresh(){ emit changed(); }
+  // takes a firmware out of the list, and its files off this computer; the original file can be imported again
+  Q_INVOKABLE bool remove(const QString&id){ if(!has(id)||!id.startsWith("data-")) return false;
+    if(!QDir(path(id)).removeRecursively()) return false;
+    if(m_set->value("firmware").toString()==id) m_set->remove("firmware");
+    m_sizes.remove(path(id)); emit changed(); return true; }
   void use(const QString&id){ m_set->setValue("firmware",id); m_set->sync(); emit changed(); }
 signals: void changed(); };
 

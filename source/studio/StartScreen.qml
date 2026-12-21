@@ -23,7 +23,10 @@ C.ApplicationWindow {
     readonly property bool canOpen: !importing && !starting && (showFile ? file.state === "ok" : !!entry && !entry.error)
 
     function size(b) { return !b ? "" : b >= 1048576 ? (b / 1048576).toFixed(1) + " MB" : Math.max(1, Math.round(b / 1024)) + " KB" }
+    property var removeId: ""              // the firmware the popup asks about
+    property string removeLabel: ""
     function choose(id) { if (importing || starting) return; openError = ""; password = ""; inspector.clear(); selected = id }
+    function removeNow() { var gone = removeId; removeId = ""; if (!gone || !library.remove(gone)) return; if (selected === gone) { selected = library.last; inspector.clear() } }
     function look(url) { if (importing || starting) return; openError = ""; password = ""; pw.text = ""; selected = ""; inspector.inspect(url, "") }
     function unlock() { password = pw.text; inspector.inspect(inspector.file, password) }
     function go() {
@@ -81,12 +84,18 @@ C.ApplicationWindow {
                 Accessible.role: Accessible.RadioButton; Accessible.name: modelData.label
                 Text { id: ic; x: 16; anchors.verticalCenter: parent.verticalCenter; text: modelData.error ? "\uE7BA" : "\uE950"; font.family: Ui.icons; font.pixelSize: 18; color: modelData.error ? Ui.bad : parent.on ? Ui.accent : Ui.muted }
                 Column {
-                    anchors { left: ic.right; leftMargin: 14; right: parent.right; rightMargin: 14; verticalCenter: parent.verticalCenter } spacing: 3
+                    anchors { left: ic.right; leftMargin: 14; right: parent.right; rightMargin: 52; verticalCenter: parent.verticalCenter } spacing: 3
                     T { width: parent.width; text: modelData.label; font.pixelSize: 14 }
                     T { width: parent.width; font.pixelSize: 12; color: modelData.error ? Ui.bad : Ui.muted
                         text: modelData.error ? "Can't be opened" : [modelData.builtIn ? "Comes with the app" : modelData.file || "Imported", modelData.id === library.last ? "last used" : ""].filter(function(x) { return x }).join("  ·  ") }
                 }
                 MouseArea { id: rm; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: s.choose(modelData.id); onDoubleClicked: { s.choose(modelData.id); s.go() } }
+                Rectangle { id: xb; objectName: "remove_" + modelData.id; visible: !s.importing && !s.starting
+                    anchors { right: parent.right; rightMargin: 10; verticalCenter: parent.verticalCenter } width: 30; height: 30; radius: 15
+                    color: xa.containsMouse ? Ui.line : "transparent"
+                    Accessible.role: Accessible.Button; Accessible.name: "Remove " + modelData.label
+                    Text { anchors.centerIn: parent; text: "\uE711"; font.family: Ui.icons; font.pixelSize: 13; color: xa.containsMouse ? Ui.text : Ui.muted }
+                    MouseArea { id: xa; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: { s.removeId = modelData.id; s.removeLabel = modelData.label; ask.open() } } }
             }
             T { visible: !list.count; anchors.centerIn: parent; text: "Nothing loaded yet. Choose a firmware file below."; color: Ui.muted }
         }
@@ -159,4 +168,14 @@ C.ApplicationWindow {
                 text: s.importing ? "Importing…" : s.starting ? "Opening…" : s.showFile && !s.already ? "Import and open" : "Open" }
         }
     }
+    C.Popup { id: ask; objectName: "removeAsk"; modal: true; focus: true; closePolicy: C.Popup.CloseOnEscape; parent: C.Overlay.overlay
+        x: (s.width - width) / 2; y: (s.height - height) / 2; width: 400; padding: 22
+        background: Rectangle { radius: 14; color: Ui.panel; border.width: 1; border.color: Ui.line }
+        C.Overlay.modal: Rectangle { color: "#99000000" }
+        contentItem: Column { spacing: 14
+            T { width: parent.width; text: "Remove firmware?"; font.pixelSize: 16; font.weight: Font.DemiBold }
+            T { width: parent.width; wrapMode: Text.Wrap; color: Ui.muted; text: s.removeLabel + " will be deleted from this computer. To get it back, choose its firmware file again." }
+            Row { spacing: 10; anchors.right: parent.right
+                Btn { objectName: "removeCancel"; text: "Cancel"; onClicked: { s.removeId = ""; ask.close() } }
+                Btn { objectName: "removeConfirm"; text: "Remove"; primary: true; onClicked: { ask.close(); s.removeNow() } } } } }
 }

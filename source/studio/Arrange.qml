@@ -4,8 +4,13 @@ import "."
 Item { id: a; property real k: 1; property string style: "0"; property var car; property string kind: "car"; property string sel: "car"; property var things: []; property var cfg: ({}); property bool dragging: false; property bool edge: false; property int lock: 0
     signal message(string text,bool bad)
     readonly property var current: things.filter(function(t){ return t.id===sel })[0]||null
-    readonly property var want: { var p=(cfg.pos||{})[style]||{}; if(sel.indexOf("item:")===0) return (p.items||{})[sel.slice(5)]||null; if(sel.indexOf("text:")===0) return (p.texts||{})[sel.slice(5)]||null; return sel.indexOf("light:")===0?(p.lights||{})[sel.slice(6)]||null:p[sel]||null }
-    readonly property bool showCar: ((cfg.pos||{})[style]||{}).showCar!==undefined ? ((cfg.pos||{})[style]).showCar : things.some(function(t){ return t.id==="car" })
+    // edits can apply to every drive mode and both light states, or just one of them; the narrower ones win
+    property string scopeMode: "all"       // all, eco, comfort, sport
+    property string scopeLights: "both"    // both, off, on
+    readonly property var scopeKeys: { var k=[], m=scopeMode!=="all"?scopeMode:"", l=scopeLights!=="both"?scopeLights:""; if(l) k.push(l); if(m) k.push(m); if(m&&l) k.push(m+"+"+l); return k }
+    function effective(base){ var p=Object.assign({},base||{}), v=p.variants||{}; delete p.variants; scopeKeys.forEach(function(key){ var o=v[key]; if(!o) return; for(var n in o){ if(n==="items"||n==="texts"||n==="lights") p[n]=Object.assign({},p[n],o[n]); else p[n]=o[n] } }); return p }
+    readonly property var want: { var p=effective((cfg.pos||{})[style]); if(sel.indexOf("item:")===0) return (p.items||{})[sel.slice(5)]||null; if(sel.indexOf("text:")===0) return (p.texts||{})[sel.slice(5)]||null; return sel.indexOf("light:")===0?(p.lights||{})[sel.slice(6)]||null:p[sel]||null }
+    readonly property bool showCar: effective((cfg.pos||{})[style]).showCar!==undefined ? effective((cfg.pos||{})[style]).showCar : things.some(function(t){ return t.id==="car" })
     function load(){ cfg=JSON.parse(theme.config()); poll() }
     // replacing the list rebuilds everything that shows it (and can swallow a click), so only do it for a real change
     function same(p,q){ function r(k,v){ return typeof v==="number"?Math.round(v):v } return JSON.stringify(p,r)===JSON.stringify(q,r) }
@@ -17,7 +22,7 @@ Item { id: a; property real k: 1; property string style: "0"; property var car; 
     function setRemoved(id,on){ var c=copy(cfg), p=slot(c), n=id.slice(5); if(!p.items) p.items={}; var v=p.items[n]||{dx:0,dy:0,k:1}; if(on) v.hide=1; else delete v.hide; if(!v.hide&&!v.dx&&!v.dy&&v.k===1) delete p.items[n]; else p.items[n]=v; cfg=c; sel=id; cluster.livePositions(JSON.stringify(c.pos)); save(on?"Remove element":"Bring element back"); wait.restart() }
     function pick(t){ kind=t; sel=t==="lights"||t==="texts"||t==="any"?"":t; cluster.showMessage(1,t==="texts"?3600000:0); if(t==="door") car.door(0,true); else if(car.doors[0]) car.door(0,false); wait.restart() }
     function copy(o){ return JSON.parse(JSON.stringify(o)) }
-    function slot(c,make){ if(!c.pos) c.pos={}; if(!c.pos[style]) c.pos[style]={}; return c.pos[style] }
+    function slot(c,make){ if(!c.pos) c.pos={}; if(!c.pos[style]) c.pos[style]={}; var b=c.pos[style]; if(!scopeKeys.length) return b; var key=scopeKeys[scopeKeys.length-1]; if(!b.variants) b.variants={}; if(!b.variants[key]) b.variants[key]={}; return b.variants[key] }
     function set(cx,cy,size){ if(!current) return; var t=current, w0=t.w/(want?want.k||1:1), h0=t.h/(want?want.k||1:1), s=Math.max(.3,Math.min(2.5,size)), w=w0*s, h=h0*s
         if(w>1920||h>720){ s=Math.min(1920/w0,720/h0); w=w0*s; h=h0*s }
         var x=Math.max(w/2,Math.min(1920-w/2,cx)), y=Math.max(h/2,Math.min(720-h/2,cy)); edge=Math.abs(x-cx)>.5||Math.abs(y-cy)>.5; if(edge) edgeOff.restart()
@@ -27,7 +32,7 @@ Item { id: a; property real k: 1; property string style: "0"; property var car; 
         else if(sel.indexOf("light:")===0){ if(!p.lights) p.lights={}; p.lights[sel.slice(6)]=v } else p[sel]=v
         cfg=c; things=things.map(function(q){ return q.id===sel?{id:sel,x:v.x-w/2,y:v.y-h/2,w:w,h:h,up:q.up,label:q.label,hidden:q.hidden}:q }); cluster.livePositions(JSON.stringify(c.pos)) }
     function save(label){ if(JSON.stringify(cfg)===JSON.stringify(JSON.parse(theme.config()))) return; prune(); theme.saveConfig(JSON.stringify(cfg),label,false); cluster.configure(theme.helperConfig()); wait.restart() }
-    function prune(){ var c=copy(cfg); for(var s in c.pos){ var p=c.pos[s]; if(p.lights&&!Object.keys(p.lights).length) delete p.lights; if(p.texts&&!Object.keys(p.texts).length) delete p.texts; if(p.items&&!Object.keys(p.items).length) delete p.items; if(!Object.keys(p).length) delete c.pos[s] } if(c.pos&&!Object.keys(c.pos).length) delete c.pos; cfg=c }
+    function prune(){ var c=copy(cfg); function tidy(p){ if(p.lights&&!Object.keys(p.lights).length) delete p.lights; if(p.texts&&!Object.keys(p.texts).length) delete p.texts; if(p.items&&!Object.keys(p.items).length) delete p.items } for(var s in c.pos){ var p=c.pos[s]; tidy(p); for(var key in (p.variants||{})){ tidy(p.variants[key]); if(!Object.keys(p.variants[key]).length) delete p.variants[key] } if(p.variants&&!Object.keys(p.variants).length) delete p.variants; if(!Object.keys(p).length) delete c.pos[s] } if(c.pos&&!Object.keys(c.pos).length) delete c.pos; cfg=c }
     function nudge(x,y){ if(current){ set(current.x+current.w/2+x,current.y+current.h/2+y,want?want.k:1); late.restart() } }
     function reset(all){ var c=copy(cfg), p=slot(c); if(all) delete c.pos[style]; else if(sel.indexOf("item:")===0){ if(p.items) delete p.items[sel.slice(5)] } else if(sel.indexOf("text:")===0){ if(p.texts) delete p.texts[sel.slice(5)] } else if(sel.indexOf("light:")===0){ if(p.lights) delete p.lights[sel.slice(6)] } else delete p[sel]; cfg=c; cluster.livePositions(JSON.stringify(c.pos)); save(all?"Reset positions":"Reset position") }
     function toAll(){ var v=want; if(!v) return; var c=copy(cfg); for(var i of ["0","1","2","3","4","5","6","7","8"].concat(cfg.sixWB?["7b"]:[],(cfg.styles||[]).map(function(x){ return x.id }))){ if(!c.pos[i]) c.pos[i]={}; if(sel.indexOf("item:")===0){ if(!c.pos[i].items) c.pos[i].items={}; c.pos[i].items[sel.slice(5)]=copy(v) } else if(sel.indexOf("text:")===0){ if(!c.pos[i].texts) c.pos[i].texts={}; c.pos[i].texts[sel.slice(5)]=copy(v) } else if(sel.indexOf("light:")===0){ if(!c.pos[i].lights) c.pos[i].lights={}; c.pos[i].lights[sel.slice(6)]=copy(v) } else c.pos[i][sel]=copy(v) } cfg=c; save("Copy position to all styles"); message("Position copied to all styles.",false) }

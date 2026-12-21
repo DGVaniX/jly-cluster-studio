@@ -37,6 +37,8 @@ C.ApplicationWindow {
     readonly property var thumbs: ["ui1.png", "ui2.png", "ui3.png", "ui5.png", "ui4.png", "ui5-2.png", "ui6.png", cluster.sixWB ? "6wb/comfort.jpeg" : "id6.png", "ui8.png"]
 
     property int themeRev: theme.revision
+    // which styles carry changes from the theme: they get a dot in the strip
+    readonly property var edited: { themeRev; var c = {}; try { c = JSON.parse(theme.config()).pos || {} } catch (e) {} var r = {}; for (var k in c) if (Object.keys(c[k]).length) r[k] = 1; return r }
     readonly property var styles: { themeRev; cluster.firmware; var l = thumbs.map(function(t, i) { return { n: i, six: "", label: "Style " + (i + 1), pic: "image://orig/etc/images/style/bmw/" + t } }); if (!cluster.sixWB && theme.hasSix()) l.push({ n: 7, six: "7b", label: "6WB", pic: "image://img/etc/images/style/bmw/6wb/comfort.jpeg" }); else if (theme.canAddSix()) l.push({ n: -1, six: "", label: "Add 6WB", pic: "" }); ownStyles.forEach(function(x) { l.push({ n: 0, six: x.id, label: x.name, pic: x.bg ? "image://img/" + x.bg : "qrc:/studio/menu.png" }) }); l.push({ n: -2, six: "", label: "New style", pic: "" }); return l }
     function addSixStyle(yes) { if (!yes) return; var e = theme.addSix(); say(e || "6WB style added.", !!e) }
     readonly property var ownStyles: { themeRev; return JSON.parse(theme.config()).styles || [] }
@@ -98,11 +100,6 @@ C.ApplicationWindow {
             x: 20; anchors.verticalCenter: parent.verticalCenter; spacing: 8
             Btn { objectName: "startScreen"; icon_: "\uE80F"; tip: "Start screen: choose firmware"; flat_: true; onClicked: launch.showStart() }
             T { text: "Cluster Studio"; font.pixelSize: 17; font.weight: Font.DemiBold; anchors.verticalCenter: parent.verticalCenter; rightPadding: 12 }
-            Drop { name: "theme"; icon_: "\uE790"; text: theme.name; tip: "Your themes"; items: theme.names; current: theme.names.indexOf(theme.name); onPicked: theme.select(theme.names[index]) }
-            Btn { objectName: "newTheme"; icon_: "\uE710"; tip: "New theme"; flat_: true; onClicked: nameSheet.start("new") }
-            Btn { objectName: "copyTheme"; icon_: "\uE8C8"; tip: "Duplicate this theme"; flat_: true; onClicked: nameSheet.start("copy") }
-            Btn { icon_: "\uE8AC"; tip: "Rename"; flat_: true; onClicked: nameSheet.start("rename") }
-            Btn { objectName: "deleteTheme"; icon_: "\uE74D"; tip: "Delete this theme"; flat_: true; enabled: theme.names.length > 1; onClicked: deleteSheet.open() }
             Btn { icon_: "\uE838"; tip: "Open the theme folder"; flat_: true; onClicked: theme.openFolder() }
             Btn { objectName: "undo"; icon_: "\uE7A7"; text: "Undo"; tip: theme.undoLabel; flat_: true; enabled: theme.undoLabel !== ""; onClicked: theme.undo() }
             Btn { objectName: "redo"; icon_: "\uE7A6"; tip: theme.redoLabel ? "Redo: " + theme.redoLabel : "Redo"; flat_: true; enabled: theme.redoLabel !== ""; onClicked: theme.redo() }
@@ -188,6 +185,16 @@ C.ApplicationWindow {
             Column {
                 id: moveControls; visible: w.arranging; spacing: 12; width: parent.width
                 Row {
+                    spacing: 10; height: 36
+                    T { text: "Changes apply to"; color: Ui.muted; anchors.verticalCenter: parent.verticalCenter }
+                    Seg { width: 330; name: "scopeMode"; items: ["All modes", "Eco", "Comfort", "Sport"]; current: ["all", "eco", "comfort", "sport"].indexOf(arrange.scopeMode)
+                        onPicked: { arrange.scopeMode = ["all", "eco", "comfort", "sport"][index]; var m = [0, 6, 5, 3][index]; if (m) cluster.setGlobal("driverMode", m) } }
+                    Seg { width: 210; name: "scopeLights"; items: ["Both", "Lights off", "Lights on"]; current: ["both", "off", "on"].indexOf(arrange.scopeLights)
+                        onPicked: { arrange.scopeLights = ["both", "off", "on"][index]; if (index) carObject.light(12, index === 2) } }
+                    T { width: 360; anchors.verticalCenter: parent.verticalCenter; elide: Text.ElideRight; color: Ui.muted; font.pixelSize: 12
+                        text: arrange.scopeKeys.length ? "Only for this combination; it overrides the general setting." : "General setting, for every mode with the lights on or off." }
+                }
+                Row {
                     spacing: 10
                     Seg { width: 470; name: "what"; items: ["Car", "Door diagram", "Warning lights", "Texts", "Anything"]; current: ["car", "door", "lights", "texts", "any"].indexOf(arrange.kind); onPicked: arrange.pick(["car", "door", "lights", "texts", "any"][index]) }
                     Btn { objectName: "hideText"; visible: arrange.kind === "texts" && arrange.sel !== ""; text: arrange.want && arrange.want.hide ? "Show it" : "Hide it"; onClicked: arrange.textVisible(!!(arrange.want && arrange.want.hide)) }
@@ -219,6 +226,7 @@ C.ApplicationWindow {
                                 objectName: modelData.n === -1 ? "addSix" : modelData.n === -2 ? "addStyle" : modelData.six === "7b" ? "style7b" : modelData.six ? "own_" + modelData.label : "style" + modelData.n; width: parent.width; height: width * 112 / 300 + 6; radius: 8; color: "black"
                                 border.width: parent.on ? 2 : 1; border.color: parent.on ? Ui.accent : sm.containsMouse ? Ui.muted : Ui.line
                                 Image { anchors.fill: parent; anchors.margins: 4; fillMode: Image.PreserveAspectFit; source: modelData.pic ? modelData.pic + "?" + cluster.firmware : "" }
+                                Rectangle { visible: modelData.n >= -0 && !!w.edited[modelData.six || String(modelData.n)]; x: parent.width - 14; y: 6; width: 8; height: 8; radius: 4; color: Ui.accent }
                                 Text { visible: modelData.n < 0; anchors.centerIn: parent; text: "\uE710"; font.family: Ui.icons; font.pixelSize: 16; color: Ui.muted }
                                 MouseArea { id: sm; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: { if (modelData.n >= 0) cluster.chooseStyle(modelData.n, modelData.six); else if (modelData.n === -2) nameSheet.start("style"); else askSheet.ask("Add the 6WB style?", "Adds the close 6WB copy from newer cluster software as an extra style. All existing styles stay, and it gets its own entry in the cluster's style menu.", "Add", "Cancel", w.addSixStyle) } }
                             }

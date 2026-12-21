@@ -91,7 +91,7 @@ public:
   Q_INVOKABLE QString config()const{ QFile f(g_theme+"/theme.json"); QByteArray b=f.open(QIODevice::ReadOnly)?f.readAll():QByteArray(); return QJsonDocument::fromJson(b).isObject()?QString::fromUtf8(b):QString("{}"); }
   // The see-through window of phone mirroring. The cluster draws it from these numbers, so no reload is needed.
   // The Studio draws the window live. The car gets ordinary pictures of it, made just before an update is built.
-  static QImage windowed(QImage base,const QJsonObject&e){
+  static QImage windowed(QImage base,const QJsonObject&e,bool dials=false){   // dials: stop at the two big rings
     base=base.convertToFormat(QImage::Format_ARGB32);
     const double cx=e["x"].toDouble(),cy=e["y"].toDouble(),hw=qMax(1.0,e["w"].toDouble()/2),hh=qMax(1.0,e["h"].toDouble()/2),fade=qMax(1.0,e["fade"].toDouble()),op=qBound(0.0,e["opacity"].toDouble()/100,1.0);
     const bool oval=e["shape"].toInt()==1; const double r=qBound(0.0,e["round"].toDouble()/100,1.0)*qMin(hw,hh);
@@ -100,6 +100,7 @@ public:
         if(oval){ const double k0=std::hypot(px/hw,py/hh),k1=std::hypot(px/(hw*hw),py/(hh*hh)); d=k1>0?k0*(k0-1)/k1:-qMin(hw,hh); }
         else { const double qx=std::fabs(px)-hw+r,qy=std::fabs(py)-hh+r; d=std::hypot(qMax(qx,0.0),qMax(qy,0.0))+qMin(qMax(qx,qy),0.0)-r; }
         double t=qBound(0.0,0.5-d/(2*fade),1.0); if(t<=0) continue; t=t*t*(3-2*t);
+        if(dials) t*=qBound(0.0,(qMin(std::hypot(x+0.5-502,y+0.5-360),std::hypot(x+0.5-1415,y+0.5-360))-292)/10,1.0);
         line[x]=qRgba(qRed(line[x]),qGreen(line[x]),qBlue(line[x]),qRound(qAlpha(line[x])*(1-t*op))); } }
     return base; }
   Q_INVOKABLE bool writeMirrorPictures(){
@@ -110,9 +111,9 @@ public:
     auto put=[&](const QString&name,const QImage&i){ QByteArray b; QBuffer buf(&b); buf.open(QIODevice::WriteOnly); ok=i.save(&buf,"PNG")&&write("T507/images/studio/cp/"+name+".png",b)&&ok; };
     for(auto&place:{QString("centre"),QString("dial")}) for(auto&mode:{QString("eco"),QString("comfort"),QString("sport")}){
       QJsonObject e = place=="dial" ? QJsonObject{{"shape",1},{"x",1417},{"y",360},{"w",516},{"h",516},{"round",100},{"fade",34},{"opacity",100}}
-                                    : QJsonObject{{"shape",0},{"x",960},{"y",300},{"w",540},{"h",408},{"round",44},{"fade",48},{"opacity",100}};
+                                    : QJsonObject{{"shape",0},{"x",958},{"y",300},{"w",620},{"h",408},{"round",44},{"fade",48},{"opacity",100}};
       const auto own=saved[place].toObject()[mode].toObject(); for(auto i=own.begin();i!=own.end();++i) e[i.key()]=i.value();
-      if(place=="centre"){ QImage black(1920,720,QImage::Format_ARGB32); black.fill(Qt::black); put(mode,windowed(black,e)); continue; }
+      if(place=="centre"){ QImage black(1920,720,QImage::Format_ARGB32); black.fill(Qt::black); put(mode,windowed(black,e,true)); continue; }
       const QString bg="T507/images/bmw/6wb/"+mode+"/bg/";
       const QImage day=QImage::fromData(current(bg+"bg.png")); if(day.isNull()) return false; put("dial-"+mode,windowed(day,e));
       const QImage white=QImage::fromData(current(bg+"bg-w.png")); if(!white.isNull()) put("dial-"+mode+"-w",windowed(white,e)); }
@@ -139,7 +140,7 @@ public:
     QFile t(src+"/etc/images/style/bmw/6wb/comfort.jpeg"); if(t.open(QIODevice::ReadOnly)) out["etc/images/style/bmw/6wb/comfort.jpeg"]=t.readAll();
     // values the 6WB screens expect from the cluster's shared files
     for(auto&k:sixAdditions()){
-      QByteArray c; if(has(k.first)) c=current(k.first); else { QFile q(g_etc+"/"+k.first); if(q.open(QIODevice::ReadOnly)) c=q.readAll(); } if(c.contains("isBmwComfort:")||c.contains("property var mNE:")) continue; int e=c.lastIndexOf('}'); if(e<100) return "The cluster's shared files could not be read."; out[k.first]=c.left(e)+k.second+c.mid(e); }
+      QByteArray c; if(has(k.first)) c=current(k.first); else { QFile q(g_etc+"/"+k.first); if(q.open(QIODevice::ReadOnly)) c=q.readAll(); } if(c.contains("isBmwComfort:")||c.contains("property var mNE:")) continue; int e=c.lastIndexOf('}'); if(e<100) return "The cluster's shared files could not be read."; out[k.first]=c.left(e)+k.second+c.mid(e); if(k.first=="common/Translation.qml") out[k.first].replace("property string mDeviceModel: mVehicleModel\n","property string mDeviceModel: String(mVehicleModel)\n"); }   // a list of models would not fit a text
     QJsonObject o=QJsonDocument::fromJson(config().toUtf8()).object(); o["sixWB"]=true; out["theme.json"]=QJsonDocument(o).toJson(); step("Add 6WB style",out.keys()); for(auto i=out.begin();i!=out.end();++i) if(!write(i.key(),i.value())) return "The files could not be saved."; bump(); return QString(); }
   Q_INVOKABLE void removeSix(){ QStringList l; for(auto&f:files()) if(f.contains("/bmw/6wb/")||f=="common/Global.qml"||f=="common/Translation.qml") l<<f; QJsonObject o=QJsonDocument::fromJson(config().toUtf8()).object(); o.remove("sixWB"); step("Remove 6WB style",l+QStringList{"theme.json"}); for(auto&f:l) QFile::remove(g_theme+"/"+f); write("theme.json",QJsonDocument(o).toJson()); bump(); }
   // ---- car pictures
