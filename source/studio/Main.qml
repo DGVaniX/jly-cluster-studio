@@ -176,7 +176,7 @@ C.ApplicationWindow {
                         Btn { objectName: "carplay"; icon_: "\uE8EA"; text: "CarPlay"; checked: w.carplay; tip: "Pretend a phone is connected (a drawn map stands in for CarPlay)"; onClicked: { w.carplay = !w.carplay; w.connectPhone() } }
                         Btn { objectName: "mirrorBtn"; visible: w.carplay; icon_: "\uE9E9"; text: ""; checked: w.mirrorEdit; tip: "Move and shape the mirroring window"
                             onClicked: { if (!JSON.parse(theme.config()).sixReal) w.say("The window can be edited in the 6WB Original theme and copies of it.", true); else w.mirrorEdit = !w.mirrorEdit } }
-                        Btn { objectName: "originalBtn"; icon_: "\uE7B3"; text: theme.showingOriginal ? "Back" : ""; checked: theme.showingOriginal; tip: theme.showingOriginal ? "Back to my theme" : "Show original: compare with the look before your changes"; onClicked: { w.picking = false; theme.showingOriginal = !theme.showingOriginal } }
+                        Btn { objectName: "originalBtn"; icon_: "\uE7B3"; text: theme.showingOriginal ? "Back" : ""; checked: theme.showingOriginal; tip: theme.showingOriginal ? "Back to my changes" : "Show original: compare with the look before your changes"; onClicked: { w.picking = false; theme.showingOriginal = !theme.showingOriginal } }
                         Btn { objectName: "arrangeBtn"; icon_: "\uE70F"; text: "Edit"; tip: "Edit mode: select, move, resize or remove anything on the cluster"; onClicked: w.arranging = true }
                     }
                     T { width: parent.width; wrapMode: Text.Wrap; maximumLineCount: 3; color: Ui.muted; lineHeight: 1.2; text: w.picking ? "Point at the cluster to see what can be changed, then click it.\nThe cluster's own menu doesn't react while you pick. Esc or right-click to stop." : "Keyboard: arrows, Enter, Esc, and M for the menu.\nOn the cluster: scroll to move, click for OK, right-click for Back."; visible: below.width > 820 }
@@ -357,8 +357,8 @@ C.ApplicationWindow {
             visible: !exportSheet.ran; width: parent.width; wrapMode: Text.Wrap; color: Ui.muted
             text: !exporter.available ? "The update builder is missing from this copy of the app."
                 : !exportSheet.fits ? ""
-                : theme.changedCount === 0 ? "This theme has no changes yet."
-                : "Makes two JLY_Dash.zip files from “" + theme.name + "” for the software you have open: one installs the theme, the other restores the original look. Your cluster must run that same software."
+                : theme.changedCount === 0 ? "You have not changed anything yet."
+                : "Makes two JLY_Dash.zip files from your changes, for the software you have open: one installs them, the other restores the original look. Your cluster must run that same software."
         }
         Column { visible: !exportSheet.ran && cluster.firmware !== "" && exporter.choosesRegion(); spacing: 6; width: parent.width; T { text: "Cluster region"; color: Ui.muted } Seg { width: 280; name: "region"; items: ["Worldwide", "China"]; current: exportSheet.region; onPicked: exportSheet.region = index } }
         Rectangle { visible: !exportSheet.ran && exportSheet.fits; width: parent.width; height: warn.height + 24; radius: 8; color: "#3a2f16"; T { id: warn; x: 12; y: 12; width: parent.width - 24; wrapMode: Text.Wrap; text: "Experimental: not yet tried on a real cluster. Have a recovery file from your seller and the restore update on a second USB stick, and install only while parked." } }

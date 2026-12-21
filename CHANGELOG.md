@@ -2,6 +2,12 @@
 
 Versions are MAJOR.MINOR.PATCH: MAJOR breaks saved themes, MINOR adds features, PATCH fixes faults.
 
+## 1.2.1
+
+- Fixed "Create update" being refused for a 6WB look made on older software (introduced in 1.2.0).
+- Removed the Translation.qml change from 1.2.0 that caused it.
+- The update dialog no longer names a theme.
+
 ## 1.2.0
 
 - Edit mode can limit a change to one drive mode and/or headlights on or off.
