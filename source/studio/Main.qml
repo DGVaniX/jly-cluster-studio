@@ -114,6 +114,7 @@ C.ApplicationWindow {
             }
             Btn { objectName: "codes"; icon_: "\uE8FD"; tip: "Factory codes"; flat_: true; onClicked: codesSheet.open() }
             Btn { objectName: "connectionInfo"; icon_: "\uE946"; tip: "Connection information for this firmware"; flat_: true; onClicked: connectionSheet.open() }
+            Btn { objectName: "updateFolder"; icon_: "\uE838"; tip: "Open the folder with your update files"; flat_: true; onClicked: exporter.openFolder() }
             Btn { objectName: "export"; primary: true; icon_: "\uE88E"; text: "Create update"; onClicked: { exportSheet.ran = false; exportSheet.open() } }
         }
     }

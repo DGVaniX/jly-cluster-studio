@@ -118,10 +118,10 @@ known password and asks you for one only if that fails. It takes about half a mi
 
 **Experimental: not yet tried on a car. A wrong update can leave the cluster unable to start.**
 
-**Create update** turns the current theme into two files in the seller's format, built for the software you have open:
+**Create update** turns your changes into two files in the seller's format, built for the software you have open:
 
-- `update-builder/out/<theme>/theme/JLY_Dash.zip` installs the theme
-- `update-builder/out/<theme>/restore/JLY_Dash.zip` removes it and puts the original files back
+- `update-builder/out/install/JLY_Dash.zip` installs your changes
+- `update-builder/out/restore/JLY_Dash.zip` removes it and puts the original files back
 
 Before installing: your cluster must run **the same software** you built from; have the seller's recovery file and the
 restore file on a second USB stick; install only while parked. The file must be named `JLY_Dash.zip`.

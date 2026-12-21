@@ -127,10 +127,11 @@ def main():
     for n in used:
         if '..' in n or not os.path.isfile(orig_img+n[11:]): fail('missing picture: '+n)
         direct.setdefault(n,read(orig_img+n[11:]))
+    soft=KNOWN.get(__import__('hashlib').md5(read(a.data+'/etc/qtenv.sh')).hexdigest(),'the opened software')
     region=model.split(b'REGION=')[1].split()[0].decode()
     real=[l for l in layouts if l!='/common/Debug.qml']
-    if real: warn.append(f'{len(real)} layout file(s) replaced. These were tested against build r38174; update the cluster to that build first.')
-    os.makedirs(a.out+'/theme',exist_ok=True); os.makedirs(a.out+'/restore',exist_ok=True)
+    if real: warn.append(f'{len(real)} layout file(s) replaced. They replace the cluster\'s own screen files and were made for {soft}; the cluster must run exactly that build.')
+    os.makedirs(a.out+'/install',exist_ok=True); os.makedirs(a.out+'/restore',exist_ok=True)
     qrc=a.out+'/theme.qrc'; rccf=a.out+'/theme.rcc'
     # a small marker keeps the resource valid even if the theme only has icons or fonts
     open(a.out+'/marker.txt','w').write('custom theme\n'); open(a.out+'/empty','w').close()
@@ -162,10 +163,10 @@ def main():
         for n,d in units.items():
             data+=b'\0'*(-len(data)%64); table+=struct.pack('<4I',base+len(names),len(n),start+len(data),len(d)); names+=n.encode('ascii'); data+=d
         blob=b'JLYUNIT1'+struct.pack('<II',len(units),0)+table+names; themed['etc/theme/units.bin']=blob+b'\0'*(start-len(blob))+data
-    write_zip(a.out+'/theme/JLY_Dash.zip',package(themed,past-set(direct)))
+    write_zip(a.out+'/install/JLY_Dash.zip',package(themed,past-set(direct)))
     write_zip(a.out+'/restore/JLY_Dash.zip',package({'etc/qtenv.sh':stock_start},past))
     for p in(qrc,rccf,a.out+'/marker.txt',a.out+'/empty'): os.remove(p)
     for w in warn: print('NOTE:',w)
     print(f'{len(built)-len(layouts)} built-in images, {len(real)+len(units)} layouts, {len(direct)} icons, car pictures and fonts, region {region}')
-    for k in('theme','restore'): p=f'{a.out}/{k}/JLY_Dash.zip'; print(f'{p}  {os.path.getsize(p)/1024:.0f} KB')
+    for k in('install','restore'): p=f'{a.out}/{k}/JLY_Dash.zip'; print(f'{p}  {os.path.getsize(p)/1024:.0f} KB')
 if __name__=='__main__': main()

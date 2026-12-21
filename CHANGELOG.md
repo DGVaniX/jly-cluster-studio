@@ -6,7 +6,9 @@ Versions are MAJOR.MINOR.PATCH: MAJOR breaks saved themes, MINOR adds features, 
 
 - Fixed "Create update" being refused for a 6WB look made on older software (introduced in 1.2.0).
 - Removed the Translation.qml change from 1.2.0 that caused it.
-- The update dialog no longer names a theme.
+- The update dialog no longer names a theme, and the update files now go to a plain folder: `update-builder/out/install` and `out/restore`.
+- The note about replaced layout files names the software you opened instead of a fixed build.
+- A button next to "Create update" opens the folder with the update files.
 
 ## 1.2.0
 

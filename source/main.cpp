@@ -12,7 +12,7 @@ public:
   Exporter(){ connect(&p,QOverload<int,QProcess::ExitStatus>::of(&QProcess::finished),this,[this](int c,QProcess::ExitStatus s){ QString t=QString::fromLocal8Bit(p.readAll()).trimmed(); emit busyChanged(); emit finished(c==0&&s==QProcess::NormalExit,t); });
     connect(&p,&QProcess::errorOccurred,this,[this](QProcess::ProcessError e){ if(e==QProcess::FailedToStart){ emit busyChanged(); emit finished(false,"The update builder could not be started."); } }); }
   bool busy()const{ return p.state()!=QProcess::NotRunning; } bool available()const{ return QFile::exists(py)&&QFile::exists(root+"/update-builder/build_update.py"); }
-  QString out()const{ return root+"/update-builder/out/"+QFileInfo(g_theme).fileName(); }
+  QString out()const{ return root+"/update-builder/out"; }
   // Sep 2025 comes as a worldwide and a Chinese build, so only there is the region a choice
   Q_INVOKABLE bool choosesRegion()const{ QFile f(QFileInfo(g_etc).path()+"/etc/qtenv.sh"); return f.open(QIODevice::ReadOnly)&&QCryptographicHash::hash(f.readAll(),QCryptographicHash::Md5).toHex()=="4f8dc5fe95ce4374d89e3983ed2912e4"; }
   Q_INVOKABLE void start(int region){ if(busy()) return; p.setProcessChannelMode(QProcess::MergedChannels); p.start(py,{"-I",root+"/update-builder/build_update.py","--theme",g_theme,"--out",out(),"--region",QString::number(region),"--data",QFileInfo(g_etc).path()}); emit busyChanged(); }
