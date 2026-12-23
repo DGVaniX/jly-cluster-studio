@@ -2,6 +2,12 @@
 
 Versions are MAJOR.MINOR.PATCH: MAJOR breaks saved themes, MINOR adds features, PATCH fixes faults.
 
+## 1.3.0
+
+- The CarPlay mirroring window can be edited in every style, not only the 6WB looks.
+- In styles other than the 6WB ones, CarPlay still shows the way the cluster does until you switch on **Custom window** for that style. Each style keeps its own window (position, size, shape, fade and opacity) for each drive mode.
+- Experimental: the custom window has not been tried on a real cluster.
+
 ## 1.2.1
 
 - Fixed "Create update" being refused for a 6WB look made on older software (introduced in 1.2.0).

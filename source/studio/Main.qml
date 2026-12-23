@@ -176,7 +176,7 @@ C.ApplicationWindow {
                         Btn { objectName: "headlights"; icon_: "\uE706"; text: "Headlights"; checked: !!carObject.lights[12]; tip: "Show the cluster as it looks with the headlights on"; onClicked: carObject.light(12, !carObject.lights[12]) }
                         Btn { objectName: "carplay"; icon_: "\uE8EA"; text: "CarPlay"; checked: w.carplay; tip: "Pretend a phone is connected (a drawn map stands in for CarPlay)"; onClicked: { w.carplay = !w.carplay; w.connectPhone() } }
                         Btn { objectName: "mirrorBtn"; visible: w.carplay; icon_: "\uE9E9"; text: ""; checked: w.mirrorEdit; tip: "Move and shape the mirroring window"
-                            onClicked: { if (!JSON.parse(theme.config()).sixReal) w.say("The window can be edited in the 6WB Original theme and copies of it.", true); else w.mirrorEdit = !w.mirrorEdit } }
+                            onClicked: w.mirrorEdit = !w.mirrorEdit }
                         Btn { objectName: "originalBtn"; icon_: "\uE7B3"; text: theme.showingOriginal ? "Back" : ""; checked: theme.showingOriginal; tip: theme.showingOriginal ? "Back to my changes" : "Show original: compare with the look before your changes"; onClicked: { w.picking = false; theme.showingOriginal = !theme.showingOriginal } }
                         Btn { objectName: "arrangeBtn"; icon_: "\uE70F"; text: "Edit"; tip: "Edit mode: select, move, resize or remove anything on the cluster"; onClicked: w.arranging = true }
                     }

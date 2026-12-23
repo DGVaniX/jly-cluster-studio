@@ -185,20 +185,21 @@ Item {
     property string cpNow: ""        // what is held at present
     function applyCarPlay() {
         if (!cpRead) { cpRead = true; try { cpCentre = String(Funcs.getProperty("studioCarPlay")) !== "dial" } catch (e) {} }
-        var on = !!cfg.sixReal && sixShown && g.linkSession === 4
+        var six = !!cfg.sixReal && sixShown, on = g.linkSession === 4 && !!dash && (six || customWindow())
         if (!on) { cpFull = false; cpPhoneClose() }
         on = on && !cpFull
-        var now = on ? (cpCentre ? "centre" : "dial") : ""
-        var pictures = [], walls = [], corners = []
+        var now = on ? (cpCentre || !six ? "centre" : "dial") : ""          // other styles have the window between the dials, which can be dragged anywhere
+        var pictures = [], walls = [], corners = [], plain = []
         if (now === cpNow && cpHeld.length) return
         var was = cpNow; mirrorClear(); cpRelease(); cpNow = now       // originals back first, so they can be found again
-        if (now) { var walk = function(o) { if (o === element || o.studioWindow !== undefined) return; if (o.paintedWidth !== undefined && /\/6wb\/(comfort|sport|eco)\/bg\/bg/.test(String(o.source)) || o.studioBg !== undefined) pictures.push(o); else if (o.paintedWidth !== undefined && /common\/wallpaper\/black/.test(String(o.source))) walls.push(o); else if (o.paintedWidth !== undefined && /\/6wb\/sport\/bg\/(left|right)/.test(String(o.source))) corners.push(o); else if (o.paintedWidth !== undefined && /\/images\/bmw\/ui\d\/mask/.test(String(o.source))) walls.push(o); for (var i = 0; i < o.children.length; i++) walk(o.children[i]) }; walk(base) }
+        if (now) { var walk = function(o) { if (o === element || o.studioWindow !== undefined) return; if (o.paintedWidth !== undefined && /\/6wb\/(comfort|sport|eco)\/bg\/bg/.test(String(o.source)) || o.studioBg !== undefined) pictures.push(o); else if (o.paintedWidth !== undefined && /common\/wallpaper\/black/.test(String(o.source))) { if (six) walls.push(o); else plain.push(o) } else if (o.paintedWidth !== undefined && /\/6wb\/sport\/bg\/(left|right)/.test(String(o.source))) corners.push(o); else if (o.paintedWidth !== undefined && /\/images\/bmw\/ui\d\/mask/.test(String(o.source))) walls.push(o); for (var i = 0; i < o.children.length; i++) walk(o.children[i]) }; walk(base) }
         if (!now) { if (was && g.linkSession !== 4) g.map = 0; return }     // unplugged: letting go must not bring the map layout back
         cpHold(g, "map", 0)                                   // stay on the dials, not the full-screen map layout
         cpHold(g, "mLinkMaskLogic", now === "dial" ? 1 : 0)   // 1 is the firmware's own opening in the rev counter
         for (var w = 0; w < walls.length; w++) cpHold(walls[w], "opacity", 0)          // the solid layers laid under the dials
         mirrorClear()
         pictures.forEach(function(o) { var m = /6wb\/(comfort|sport|eco)\//.exec(String(o.source)); if (m) mirrorOver(o, m[1]) })
+        if (!six) plain.forEach(function(o) { mirrorOver(o, "auto") })      // the style's own black wallpaper becomes the wall with the window in it
         if (now === "centre") {
             for (var q = 0; q < corners.length; q++) cpHold(corners[q], "opacity", 0)  // the platform goes too: these plain pictures replace it
             g.mCpTouchEn = 0                                   // no swipe: that is what pushes the map to the right
@@ -227,11 +228,21 @@ Item {
     readonly property bool inStudio: typeof mUUID !== "undefined" && String(mUUID) === "EMULATOR"      // the emulator's own name; a car has a real one
     property var mirrorNow: null        // what the Studio is dragging at the moment
     property var mirrored: []           // our windows, one over each background picture
-    function mirrorLive(json) { mirrorNow = JSON.parse(json) }
+    function mirrorLive(json) { mirrorNow = JSON.parse(json); applyCarPlay() }
+    // Styles other than the 6WB ones keep the cluster's own CarPlay layout unless a custom window is switched on for that style
+    function customWindow() {
+        if (!!cfg.sixReal && sixShown) return false
+        var a = (mirrorNow || cfg.mirror || {}).styles || {}
+        return !!(a[styleKey] && a[styleKey].on)
+    }
     function mirrorOf(place, mode) {
+        var custom = !(!!cfg.sixReal && sixShown)
         var d = place === "dial" ? { shape: 1, x: 1417, y: 360, w: 516, h: 516, round: 100, fade: 34, opacity: 100 }
-                                 : { shape: 0, x: 960, y: 300, w: 540, h: 408, round: 44, fade: 48, opacity: 100 }
-        var a = mirrorNow || cfg.mirror || {}, s = a[place] && a[place][mode] || {}
+                                 : custom ? { shape: 0, x: 960, y: 360, w: 1280, h: 720, round: 0, fade: 24, opacity: 100 }
+                                          : { shape: 0, x: 960, y: 300, w: 540, h: 408, round: 44, fade: 48, opacity: 100 }
+        var a = mirrorNow || cfg.mirror || {}
+        if (custom) a = (a.styles || {})[styleKey] || {}
+        var s = a[place] && a[place][mode] || {}
         for (var k in s) d[k] = s[k]
         return d
     }
@@ -240,14 +251,15 @@ Item {
         property bool studioWindow: true
         property var target: null
         property string mode: ""
-        readonly property var e: element.mirrorOf(element.cpNow === "dial" ? "dial" : "centre", mode)
+        readonly property string modeNow: mode !== "auto" ? mode : (element.g && element.g.isBmwEcoPro ? "eco" : element.g && element.g.isBmwSport ? "sport" : "comfort")
+        readonly property var e: element.mirrorOf(element.cpNow === "dial" ? "dial" : "centre", modeNow)
         width: 1920; height: 720
         visible: !!target && target.visible
         // on the car: the pictures made with the update
         Image {
             visible: !element.inStudio; anchors.fill: parent
             readonly property bool white: !!win.target && /bg-w/.test(String(win.target.source))
-            source: element.inStudio || !element.cpNow ? "" : "qrc:/T507/images/studio/cp/" + (element.cpNow === "dial" ? "dial-" : "") + win.mode + (element.cpNow === "dial" && white ? "-w" : "") + ".png"
+            source: element.inStudio || !element.cpNow ? "" : "qrc:/T507/images/studio/cp/" + (element.customWindow() ? "s" + element.styleKey + "-" : element.cpNow === "dial" ? "dial-" : "") + win.modeNow + (element.cpNow === "dial" && white ? "-w" : "") + ".png"
         }
         // in the Studio only: drawn live, so it follows the sliders
         Image { id: picture; visible: false; source: element.inStudio && element.cpNow === "dial" && win.target ? String(win.target.source).replace("_mask", "") : "" }

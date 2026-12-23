@@ -105,10 +105,12 @@ public:
   Q_INVOKABLE bool writeMirrorPictures(){
     writeHelper();      // the newest cluster code goes into the update, whenever the theme was last saved
     write("common/Debug.qml",helperText(helperConfig()).toUtf8());      // also for an unchanged theme: the "Car model" switch is in it
-    const auto cfg=QJsonDocument::fromJson(config().toUtf8()).object(); if(!cfg["sixReal"].toBool()) return true;
+    const auto cfg=QJsonDocument::fromJson(config().toUtf8()).object(); const bool six=cfg["sixReal"].toBool();
     const auto saved=cfg["mirror"].toObject(); bool ok=true;
     auto put=[&](const QString&name,const QImage&i){ QByteArray b; QBuffer buf(&b); buf.open(QIODevice::WriteOnly); ok=i.save(&buf,"PNG")&&write("T507/images/studio/cp/"+name+".png",b)&&ok; };
     for(auto&place:{QString("centre"),QString("dial")}) for(auto&mode:{QString("eco"),QString("comfort"),QString("sport")}){
+      if(place=="dial"&&!six) continue;      // the rev counter opening is cut from the 6WB pictures
+      if(!six&&place=="centre") continue;     // the 6WB ones; other styles have their own below
       QJsonObject e = place=="dial" ? QJsonObject{{"shape",1},{"x",1417},{"y",360},{"w",516},{"h",516},{"round",100},{"fade",34},{"opacity",100}}
                                     : QJsonObject{{"shape",0},{"x",960},{"y",300},{"w",540},{"h",408},{"round",44},{"fade",48},{"opacity",100}};
       const auto own=saved[place].toObject()[mode].toObject(); for(auto i=own.begin();i!=own.end();++i) e[i.key()]=i.value();
@@ -116,6 +118,13 @@ public:
       const QString bg="T507/images/bmw/6wb/"+mode+"/bg/";
       const QImage day=QImage::fromData(current(bg+"bg.png")); if(day.isNull()) return false; put("dial-"+mode,windowed(day,e));
       const QImage white=QImage::fromData(current(bg+"bg-w.png")); if(!white.isNull()) put("dial-"+mode+"-w",windowed(white,e)); }
+    // a custom window in a style other than the 6WB ones: one wall picture for each drive mode
+    const auto styles=saved["styles"].toObject();
+    for(auto k=styles.begin();k!=styles.end();++k){ if(!k.value().toObject()["on"].toBool()) continue;
+      for(auto&mode:{QString("eco"),QString("comfort"),QString("sport")}){
+        QJsonObject e{{"shape",0},{"x",960},{"y",360},{"w",1280},{"h",720},{"round",0},{"fade",24},{"opacity",100}};
+        const auto own=k.value().toObject()["centre"].toObject()[mode].toObject(); for(auto i=own.begin();i!=own.end();++i) e[i.key()]=i.value();
+        QImage black(1920,720,QImage::Format_ARGB32); black.fill(Qt::black); put("s"+k.key()+"-"+mode,windowed(black,e)); } }
     watch(); return ok; }
   Q_INVOKABLE bool saveMirror(const QString&json,const QString&label){
     const auto d=QJsonDocument::fromJson(json.toUtf8()); if(!d.isObject()) return false;
